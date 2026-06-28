@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0e1726">
+<title>Combustível PT ⛽</title>
+<style>
+  :root{
+    --bg:#0e1726; --bg2:#16223a; --card:#1b2942; --card2:#22324f;
+    --txt:#eaf0fb; --muted:#90a0bd; --line:#2a3a59;
+    --grad:linear-gradient(135deg,#ff9a3c,#ff5e62);
+    --green:#2ecc71; --red:#ff5e62; --amber:#ffb02e; --blue:#4ea8ff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--txt);font-size:15px;line-height:1.45;padding-bottom:80px}
+  a{color:var(--blue);text-decoration:none}
+  header{position:sticky;top:0;z-index:50;background:rgba(14,23,38,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 16px 10px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.3px}
+  .brand .logo{font-size:24px}
+  .brand small{font-weight:500;color:var(--muted);font-size:11px;display:block;letter-spacing:0}
+  .wrap{max-width:680px;margin:0 auto;padding:0 14px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  select,button,input{font-family:inherit;font-size:14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);color:var(--txt);padding:10px 12px;outline:none}
+  select{flex:1;min-width:120px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2390a0bd' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+  .btn-loc{background:var(--grad);border:none;font-weight:700;color:#1a1207;display:flex;align-items:center;gap:7px;justify-content:center;width:100%;margin-top:8px;padding:12px}
+  .btn-loc:active{transform:scale(.98)}
+  .tabs{display:flex;gap:8px;margin-top:12px}
+  .tab{flex:1;text-align:center;padding:10px;border-radius:12px;font-weight:700;cursor:pointer;
+    background:var(--card);color:var(--muted);border:1px solid var(--line);transition:.15s}
+  .tab.active{background:var(--grad);color:#1a1207;border-color:transparent}
+  main{padding-top:14px}
+  .status{color:var(--muted);font-size:13px;text-align:center;padding:18px}
+  .spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);
+    border-top-color:#ff8a3c;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-4px;margin-right:8px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  /* posto card */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;
+    display:flex;gap:12px;align-items:flex-start}
+  .rank{font-size:12px;font-weight:800;min-width:26px;height:26px;border-radius:8px;display:flex;
+    align-items:center;justify-content:center;background:var(--card2);color:var(--muted);margin-top:2px}
+  .rank.best{background:var(--green);color:#06210f}
+  .info{flex:1;min-width:0}
+  .name{font-weight:700;font-size:15px;margin-bottom:2px}
+  .brandline{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pill{background:var(--card2);padding:2px 8px;border-radius:20px;font-size:11px}
+  .addr{font-size:12px;color:var(--muted);margin-top:5px}
+  .right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .price{font-size:21px;font-weight:800;letter-spacing:-.5px}
+  .price.low{color:var(--green)}.price.mid{color:var(--amber)}.price.high{color:var(--red)}
+  .dist{font-size:11px;color:var(--muted)}
+  .nav{margin-top:6px;font-size:12px;background:var(--card2);padding:6px 10px;border-radius:10px;
+    display:inline-flex;gap:5px;align-items:center}
+  .meta{font-size:11px;color:var(--muted);margin-top:6px}
+  /* news */
+  .news{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;display:block}
+  .news:active{background:var(--card2)}
+  .news h3{margin:0 0 6px;font-size:15px;font-weight:700;line-height:1.3;color:var(--txt)}
+  .news .src{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .trend{font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px}
+  .trend.up{background:rgba(255,94,98,.16);color:#ff8a8c}
+  .trend.down{background:rgba(46,204,113,.16);color:#5fe39b}
+  .summary{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;font-size:13px}
+  .summary b{color:#ffb877}
+  .err{background:rgba(255,94,98,.1);border:1px solid rgba(255,94,98,.3);color:#ffb0b2;
+    border-radius:12px;padding:12px;font-size:13px;margin:10px 0}
+  footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 14px 30px}
+  .chartbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 12px 12px;margin-bottom:12px}
+  .chartbox h3{margin:0 0 2px;font-size:15px}
+  .chartbox p{margin:0 0 12px;font-size:12px;color:var(--muted)}
+  .kpis{display:flex;gap:8px;margin-bottom:12px}
+  .kpi{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .kpi .v{font-size:18px;font-weight:800}.kpi .l{font-size:11px;color:var(--muted)}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="logo">⛽</span><div>Combustível PT<small>Preços oficiais (DGEG) + notícias ao vivo</small></div></div>
+    <div class="controls">
+      <select id="fuel"></select>
+      <select id="distrito"></select>
+      <select id="municipio"><option value="">Todo o distrito</option></select>
+    </div>
+    <button class="btn-loc" id="gps">📍 Usar a minha localização</button>
+    <div class="tabs">
+      <div class="tab active" data-tab="precos">💶 Preços</div>
+      <div class="tab" data-tab="evolucao">📈 Evolução</div>
+      <div class="tab" data-tab="noticias">📰 Notícias</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="precos">
+    <div id="precos-status" class="status"></div>
+    <div id="precos-list"></div>
+  </div>
+  <div id="evolucao" class="hide">
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="kpi-min">—</div><div class="l">Mais barato hoje</div></div>
+      <div class="kpi"><div class="v" id="kpi-avg">—</div><div class="l">Média do distrito</div></div>
+      <div class="kpi"><div class="v" id="kpi-chg">—</div><div class="l">vs. ontem</div></div>
+    </div>
+    <div class="chartbox">
+      <h3 id="chart-title">Evolução do preço</h3>
+      <p>Histórico registado automaticamente sempre que abres a app.</p>
+      <canvas id="chart" height="200"></canvas>
+    </div>
+    <div id="evo-status" class="status"></div>
+  </div>
+  <div id="noticias" class="hide">
+    <div id="news-status" class="status"></div>
+    <div id="news-list"></div>
+  </div>
+</main>
+
+<footer>
+  Dados: Direção-Geral de Energia e Geologia (DGEG) · Notícias: Google News<br>
+  App pessoal — uso não comercial · ⛽ Combustível PT
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const API="https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/";
+const PROXIES=[
+  u=>u,
+  u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),
+  u=>"https://corsproxy.io/?url="+encodeURIComponent(u),
+  u=>"https://api.codetabs.com/v1/proxy/?quest="+encodeURIComponent(u)
+];
+let userPos=null, lastResults=[];
+
+// ---- robust fetch with proxy fallback ----
+async function fetchText(url){
+  let err;
+  for(const p of PROXIES){
+    try{
+      const r=await fetch(p(url),{cache:"no-store"});
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      const t=await r.text();
+      if(t && t.length>5) return t;
+    }catch(e){err=e}
+  }
+  throw err||new Error("sem ligação");
+}
+async function fetchJSON(url){ return JSON.parse(await fetchText(url)); }
+
+// ---- helpers ----
+const $=id=>document.getElementById(id);
+function priceNum(s){ if(!s) return NaN; return parseFloat(String(s).replace("€","").replace(",",".").trim()); }
+function haversine(a,b,c,d){const R=6371,t=x=>x*Math.PI/180,
+  h=Math.sin(t(c-a)/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2;
+  return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));}
+function timeAgo(iso){const d=(Date.now()-new Date(iso))/6e4;
+  if(d<60)return Math.round(d)+" min";if(d<1440)return Math.round(d/60)+" h";return Math.round(d/1440)+" d";}
+
+// ---- init dropdowns ----
+async function init(){
+  try{
+    const [fuels,dists]=await Promise.all([
+      fetchJSON(API+"GetTiposCombustiveis"),
+      fetchJSON(API+"GetDistritos")
+    ]);
+    const order=["Gasóleo simples","Gasolina simples 95","Gasolina 98","Gasolina especial 95","GPL Auto","Gasóleo especial"];
+    const fl=fuels.resultado.filter(f=>f.fl_rodoviario&&f.fl_ativo)
+      .sort((a,b)=>{let x=order.indexOf(a.Descritivo),y=order.indexOf(b.Descritivo);
+        return (x<0?99:x)-(y<0?99:y)||a.Descritivo.localeCompare(b.Descritivo);});
+    $("fuel").innerHTML=fl.map(f=>`<option value="${f.Id}">${f.Descritivo}</option>`).join("");
+    $("fuel").value=3201; // Gasolina simples 95
+    $("distrito").innerHTML=dists.resultado.sort((a,b)=>a.Descritivo.localeCompare(b.Descritivo))
+      .map(d=>`<option value="${d.Id}">${d.Descritivo}</option>`).join("");
+    $("distrito").value=11; // Lisboa (Póvoa de Santa Iria)
+    await loadMunicipios();
+    search();
+  }catch(e){ $("precos-status").innerHTML=`<div class="err">Não consegui ligar à base de dados da DGEG. Verifica a ligação à internet e recarrega.<br><small>${e.message}</small></div>`; }
+}
+
+async function loadMunicipios(){
+  const id=$("distrito").value;
+  try{
+    const m=await fetchJSON(API+"GetMunicipios?idDistrito="+id);
+    const opts=m.resultado.sort((a,b)=>a.Descritivo.localeCompare(b.Descritivo))
+      .map(x=>`<option value="${x.Descritivo}">${x.Descritivo}</option>`).join("");
+    $("municipio").innerHTML='<option value="">Todo o distrito</option>'+opts;
+  }catch(e){ $("municipio").innerHTML='<option value="">Todo o distrito</option>'; }
+}
+
+// ---- search prices ----
+async function search(){
+  const fuel=$("fuel").value, dist=$("distrito").value, mun=$("municipio").value;
+  $("precos-list").innerHTML="";
+  $("precos-status").innerHTML='<span class="spin"></span>A procurar os melhores preços...';
+  try{
+    const url=API+`PesquisarPostos?qtdPorPagina=400&pagina=1&orderColumn=&orderType=asc&idsTiposComb=${fuel}&idMarca=&idTipoPosto=&idDistrito=${dist}&idMunicipio=&servicos=&qtdPorClasse=`;
+    const data=await fetchJSON(url);
+    let list=(data.resultado||[]).map(p=>({...p,_p:priceNum(p.Preco)})).filter(p=>!isNaN(p._p));
+    if(mun) list=list.filter(p=>p.Municipio===mun);
+    // distance
+    if(userPos) list.forEach(p=>p._d=haversine(userPos.lat,userPos.lng,p.Latitude,p.Longitude));
+    list.sort((a,b)=> userPos ? a._d-b._d : a._p-b._p);
+    lastResults=list;
+    render(list);
+  }catch(e){
+    $("precos-status").innerHTML=`<div class="err">Erro a obter preços. Tenta novamente.<br><small>${e.message}</small></div>`;
+  }
+}
+
+function render(list){
+  if(!list.length){ $("precos-status").textContent="Sem postos para esta seleção."; return; }
+  const prices=list.map(p=>p._p), min=Math.min(...prices), max=Math.max(...prices);
+  const cls=v=> v<=min+(max-min)*0.25?"low": v>=max-(max-min)*0.25?"high":"mid";
+  const cheapest=Math.min(...prices);
+  const avg=prices.reduce((a,b)=>a+b,0)/prices.length;
+  recordHistory(cheapest,avg);
+  $("precos-status").innerHTML=`<b style="color:#5fe39b">${list.length}</b> postos · mais barato <b style="color:#5fe39b">${cheapest.toFixed(3)} €</b>${userPos?" · ordenado por distância":" · ordenado por preço"}`;
+  $("precos-list").innerHTML=list.map((p,i)=>{
+    const best=p._p===cheapest;
+    const nav=`https://www.google.com/maps/dir/?api=1&destination=${p.Latitude},${p.Longitude}`;
+    return `<div class="card">
+      <div class="rank ${best?'best':''}">${best?'🏆':'#'+(i+1)}</div>
+      <div class="info">
+        <div class="name">${p.Nome}</div>
+        <div class="brandline"><span class="pill">${p.Marca||'—'}</span><span>${p.Municipio}</span>${p.TipoPosto==='Auto-estrada'?'<span class="pill">🛣️ A-E</span>':''}</div>
+        <div class="addr">${p.Morada||''}${p.Localidade?', '+p.Localidade:''}</div>
+        <div class="meta">Atualizado: ${p.DataAtualizacao||'—'}</div>
+      </div>
+      <div class="right">
+        <div class="price ${cls(p._p)}">${p._p.toFixed(3)} €</div>
+        ${p._d!=null?`<div class="dist">📍 ${p._d.toFixed(1)} km</div>`:''}
+        <a class="nav" href="${nav}" target="_blank" rel="noopener">🧭 Ir</a>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ---- GPS ----
+$("gps").onclick=()=>{
+  if(!navigator.geolocation){alert("Geolocalização não disponível neste dispositivo.");return;}
+  $("gps").textContent="📍 A localizar...";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    userPos={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    $("gps").textContent="📍 Localização ativa — a ordenar por distância";
+    reverseGeocode();
+  },err=>{
+    $("gps").textContent="📍 Usar a minha localização";
+    alert("Não consegui obter a localização. Verifica as permissões. Podes na mesma escolher distrito e concelho manualmente.");
+  },{enableHighAccuracy:true,timeout:8000});
+};
+async function reverseGeocode(){
+  try{
+    const r=await fetchJSON(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${userPos.lat}&lon=${userPos.lng}&accept-language=pt`);
+    const a=r.address||{};
+    const distName=(a.state||a.county||a.city||"").replace("Distrito de ","").trim();
+    const sel=$("distrito");
+    for(const o of sel.options){ if(o.text.toLowerCase()===distName.toLowerCase()){ sel.value=o.value; await loadMunicipios(); break; } }
+  }catch(e){/* sort current list by distance anyway */}
+  if(lastResults.length){ lastResults.forEach(p=>p._d=haversine(userPos.lat,userPos.lng,p.Latitude,p.Longitude));
+    lastResults.sort((a,b)=>a._d-b._d); render(lastResults); }
+  search();
+}
+
+// ---- price history (localStorage) ----
+function histKey(){ return "hist_"+$("distrito").value+"_"+$("fuel").value; }
+function recordHistory(min,avg){
+  try{
+    const k=histKey(); const h=JSON.parse(localStorage.getItem(k)||"[]");
+    const today=new Date().toISOString().slice(0,10);
+    const last=h[h.length-1];
+    const rec={d:today,min:+min.toFixed(3),avg:+avg.toFixed(3)};
+    if(last&&last.d===today){ h[h.length-1]=rec; } else { h.push(rec); }
+    while(h.length>120) h.shift();
+    localStorage.setItem(k,JSON.stringify(h));
+  }catch(e){}
+}
+let chart;
+function renderChart(){
+  const k=histKey(); const h=JSON.parse(localStorage.getItem(k)||"[]");
+  const fuelName=$("fuel").selectedOptions[0]?.text||"";
+  const distName=$("distrito").selectedOptions[0]?.text||"";
+  $("chart-title").textContent=`${fuelName} · ${distName}`;
+  const today=h[h.length-1], prev=h.length>1?h[h.length-2]:null;
+  $("kpi-min").textContent=today?today.min.toFixed(3)+" €":"—";
+  $("kpi-avg").textContent=today?today.avg.toFixed(3)+" €":"—";
+  if(today&&prev){
+    const diff=today.avg-prev.avg, c=(diff*100).toFixed(1);
+    $("kpi-chg").innerHTML=diff===0?'<span style="color:#90a0bd">0,0 c</span>':
+      diff>0?`<span style="color:#ff8a8c">▲ +${c} c</span>`:`<span style="color:#5fe39b">▼ ${c} c</span>`;
+  } else $("kpi-chg").textContent="—";
+  if(h.length<2){ $("evo-status").innerHTML='Ainda só há registo de hoje. 📅 Volta a abrir a app nos próximos dias para veres a tendência a desenhar-se. O alerta diário também vai alimentar este histórico.'; }
+  else $("evo-status").innerHTML="";
+  const ctx=$("chart").getContext("2d");
+  if(chart) chart.destroy();
+  chart=new Chart(ctx,{type:"line",
+    data:{labels:h.map(x=>x.d.slice(5)),datasets:[
+      {label:"Mais barato",data:h.map(x=>x.min),borderColor:"#2ecc71",backgroundColor:"rgba(46,204,113,.12)",fill:true,tension:.3,pointRadius:h.length>30?0:3},
+      {label:"Média",data:h.map(x=>x.avg),borderColor:"#ff9a3c",backgroundColor:"transparent",borderDash:[5,4],tension:.3,pointRadius:0}
+    ]},
+    options:{responsive:true,interaction:{mode:"index",intersect:false},
+      plugins:{legend:{labels:{color:"#90a0bd",boxWidth:12}}},
+      scales:{x:{ticks:{color:"#90a0bd",maxTicksLimit:7},grid:{color:"#2a3a59"}},
+        y:{ticks:{color:"#90a0bd",callback:v=>v.toFixed(2)},grid:{color:"#2a3a59"}}}}});
+}
+
+// ---- news ----
+let newsLoaded=false;
+async function loadNews(){
+  $("news-status").innerHTML='<span class="spin"></span>A carregar notícias de combustíveis...';
+  $("news-list").innerHTML="";
+  const q=encodeURIComponent('preço combustíveis gasóleo gasolina Portugal');
+  const rss=`https://news.google.com/rss/search?q=${q}&hl=pt-PT&gl=PT&ceid=PT:pt`;
+  try{
+    const xml=await fetchText(rss);
+    const doc=new DOMParser().parseFromString(xml,"text/xml");
+    let items=[...doc.querySelectorAll("item")].slice(0,25);
+    if(!items.length) throw new Error("sem resultados");
+    // trend detection
+    const up=/(sob|aumenta|subida|mais car|agrava|dispara|encarec)/i;
+    const down=/(desc|baixa|alívio|reduz|mais barat|cai|queda|poupar)/i;
+    let nUp=0,nDown=0;
+    const cards=items.map(it=>{
+      const title=it.querySelector("title")?.textContent||"";
+      const link=it.querySelector("link")?.textContent||"#";
+      const date=it.querySelector("pubDate")?.textContent||"";
+      const srcEl=it.querySelector("source"); const src=srcEl?srcEl.textContent:"";
+      let trend=""; if(down.test(title)){trend='<span class="trend down">▼ Descida</span>';nDown++;}
+      else if(up.test(title)){trend='<span class="trend up">▲ Subida</span>';nUp++;}
+      const ago=date?timeAgo(date):"";
+      return `<a class="news" href="${link}" target="_blank" rel="noopener">
+        <h3>${title.replace(/ - [^-]+$/,"")}</h3>
+        <div class="src">${trend}${src?'<span>'+src+'</span>':''}${ago?'<span>· '+ago+'</span>':''}</div></a>`;
+    }).join("");
+    const tip=nDown>nUp?"A tendência recente das notícias aponta para <b>descidas</b> 🟢"
+      :nUp>nDown?"A tendência recente das notícias aponta para <b>subidas</b> 🔴"
+      :"Notícias mistas sobre preços esta semana.";
+    $("news-status").innerHTML="";
+    $("news-list").innerHTML=`<div class="summary">📊 ${tip}<br><span style="color:#90a0bd">${nUp} sobre subidas · ${nDown} sobre descidas (das ${items.length} notícias mais recentes)</span></div>`+cards;
+    newsLoaded=true;
+  }catch(e){
+    $("news-status").innerHTML=`<div class="err">Não consegui carregar as notícias agora. Tenta recarregar.<br><small>${e.message}</small></div>`;
+  }
+}
+
+// ---- tabs & events ----
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  t.classList.add("active");
+  const tab=t.dataset.tab;
+  $("precos").classList.toggle("hide",tab!=="precos");
+  $("evolucao").classList.toggle("hide",tab!=="evolucao");
+  $("noticias").classList.toggle("hide",tab!=="noticias");
+  if(tab==="noticias"&&!newsLoaded) loadNews();
+  if(tab==="evolucao") renderChart();
+});
+$("fuel").onchange=search;
+$("distrito").onchange=async()=>{await loadMunicipios();search();};
+$("municipio").onchange=search;
+
+init();
+</script>
+</body>
+</html>
