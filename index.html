@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0e1726">
 <title>Combustível PT ⛽</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Combustível PT">
+<meta name="description" content="Preços de combustíveis em Portugal (DGEG) com localização e notícias ao vivo.">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <style>
   :root{
     --bg:#0e1726; --bg2:#16223a; --card:#1b2942; --card2:#22324f;
@@ -363,6 +372,11 @@ $("distrito").onchange=async()=>{await loadMunicipios();search();};
 $("municipio").onchange=search;
 
 init();
+
+// ---- PWA service worker ----
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+}
 </script>
 </body>
 </html>
