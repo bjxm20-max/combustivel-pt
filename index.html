@@ -108,6 +108,15 @@
 
 <main class="wrap">
   <div id="precos">
+    <div class="controls" style="margin-top:0;margin-bottom:2px">
+      <select id="sort">
+        <option value="preco_asc">💶 Mais barato → caro</option>
+        <option value="preco_desc">💰 Mais caro → barato</option>
+        <option value="dist">📍 Mais perto de mim</option>
+        <option value="data">🕒 Atualizado há menos tempo</option>
+      </select>
+      <select id="marca-filter"><option value="">⛽ Todas as marcas</option></select>
+    </div>
     <div id="precos-status" class="status"></div>
     <div id="precos-list"></div>
   </div>
@@ -211,24 +220,46 @@ async function search(){
     const data=await fetchJSON(url);
     let list=(data.resultado||[]).map(p=>({...p,_p:priceNum(p.Preco)})).filter(p=>!isNaN(p._p));
     if(mun) list=list.filter(p=>p.Municipio===mun);
-    // distance
     if(userPos) list.forEach(p=>p._d=haversine(userPos.lat,userPos.lng,p.Latitude,p.Longitude));
-    list.sort((a,b)=> userPos ? a._d-b._d : a._p-b._p);
     lastResults=list;
-    render(list);
+    // registar histórico com o conjunto completo (distrito/concelho), antes de filtrar por marca
+    if(list.length){ const ps=list.map(p=>p._p); recordHistory(Math.min(...ps), ps.reduce((a,b)=>a+b,0)/ps.length); }
+    fillBrandFilter(list);
+    applyView();
   }catch(e){
     $("precos-status").innerHTML=`<div class="err">Erro a obter preços. Tenta novamente.<br><small>${e.message}</small></div>`;
   }
 }
 
-function render(list){
-  if(!list.length){ $("precos-status").textContent="Sem postos para esta seleção."; return; }
+// ---- filtros e ordenação ----
+function fillBrandFilter(list){
+  const cur=$("marca-filter").value;
+  const brands=[...new Set(list.map(p=>p.Marca).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  $("marca-filter").innerHTML='<option value="">⛽ Todas as marcas</option>'+
+    brands.map(b=>`<option value="${b.replace(/"/g,'&quot;')}">${b}</option>`).join("");
+  if(brands.includes(cur)) $("marca-filter").value=cur;
+}
+const SORT_LABEL={preco_asc:"preço (barato→caro)",preco_desc:"preço (caro→barato)",dist:"distância",data:"atualização"};
+function applyView(){
+  if(!lastResults.length){ $("precos-status").textContent="Sem postos para esta seleção."; $("precos-list").innerHTML=""; return; }
+  let list=lastResults.slice();
+  const marca=$("marca-filter").value;
+  if(marca) list=list.filter(p=>p.Marca===marca);
+  let sort=$("sort").value, hint="";
+  if(sort==="dist"&&!userPos){ sort="preco_asc"; hint=" · ativa a localização 📍 para ordenar por distância"; }
+  if(sort==="preco_asc") list.sort((a,b)=>a._p-b._p);
+  else if(sort==="preco_desc") list.sort((a,b)=>b._p-a._p);
+  else if(sort==="dist") list.sort((a,b)=>(a._d??1e9)-(b._d??1e9));
+  else if(sort==="data") list.sort((a,b)=>String(b.DataAtualizacao||"").localeCompare(String(a.DataAtualizacao||"")));
+  render(list,sort,hint);
+}
+
+function render(list,sort,hint){
+  if(!list.length){ $("precos-status").textContent="Sem postos com esta marca."; $("precos-list").innerHTML=""; return; }
   const prices=list.map(p=>p._p), min=Math.min(...prices), max=Math.max(...prices);
   const cls=v=> v<=min+(max-min)*0.25?"low": v>=max-(max-min)*0.25?"high":"mid";
   const cheapest=Math.min(...prices);
-  const avg=prices.reduce((a,b)=>a+b,0)/prices.length;
-  recordHistory(cheapest,avg);
-  $("precos-status").innerHTML=`<b style="color:#5fe39b">${list.length}</b> postos · mais barato <b style="color:#5fe39b">${cheapest.toFixed(3)} €</b>${userPos?" · ordenado por distância":" · ordenado por preço"}`;
+  $("precos-status").innerHTML=`<b style="color:#5fe39b">${list.length}</b> postos · mais barato <b style="color:#5fe39b">${cheapest.toFixed(3)} €</b> · ordenado por ${SORT_LABEL[sort]||"preço"}${hint||""}`;
   $("precos-list").innerHTML=list.map((p,i)=>{
     const best=p._p===cheapest;
     const nav=`https://www.google.com/maps/dir/?api=1&destination=${p.Latitude},${p.Longitude}`;
@@ -269,9 +300,9 @@ async function reverseGeocode(){
     const distName=(a.state||a.county||a.city||"").replace("Distrito de ","").trim();
     const sel=$("distrito");
     for(const o of sel.options){ if(o.text.toLowerCase()===distName.toLowerCase()){ sel.value=o.value; await loadMunicipios(); break; } }
-  }catch(e){/* sort current list by distance anyway */}
-  if(lastResults.length){ lastResults.forEach(p=>p._d=haversine(userPos.lat,userPos.lng,p.Latitude,p.Longitude));
-    lastResults.sort((a,b)=>a._d-b._d); render(lastResults); }
+  }catch(e){/* ordena por distância na mesma */}
+  $("sort").value="dist";
+  if(lastResults.length){ lastResults.forEach(p=>p._d=haversine(userPos.lat,userPos.lng,p.Latitude,p.Longitude)); applyView(); }
   search();
 }
 
@@ -329,7 +360,6 @@ async function loadNews(){
     const doc=new DOMParser().parseFromString(xml,"text/xml");
     let items=[...doc.querySelectorAll("item")].slice(0,25);
     if(!items.length) throw new Error("sem resultados");
-    // trend detection
     const up=/(sob|aumenta|subida|mais car|agrava|dispara|encarec)/i;
     const down=/(desc|baixa|alívio|reduz|mais barat|cai|queda|poupar)/i;
     let nUp=0,nDown=0;
@@ -345,11 +375,11 @@ async function loadNews(){
         <h3>${title.replace(/ - [^-]+$/,"")}</h3>
         <div class="src">${trend}${src?'<span>'+src+'</span>':''}${ago?'<span>· '+ago+'</span>':''}</div></a>`;
     }).join("");
-    const tip=nDown>nUp?"A tendência recente das notícias aponta para <b>descidas</b> 🟢"
-      :nUp>nDown?"A tendência recente das notícias aponta para <b>subidas</b> 🔴"
+    const tip=nDown>nUp?"A tendência recente das notícias aponta para <b>descidas</b> \U0001f7e2"
+      :nUp>nDown?"A tendência recente das notícias aponta para <b>subidas</b> \U0001f534"
       :"Notícias mistas sobre preços esta semana.";
     $("news-status").innerHTML="";
-    $("news-list").innerHTML=`<div class="summary">📊 ${tip}<br><span style="color:#90a0bd">${nUp} sobre subidas · ${nDown} sobre descidas (das ${items.length} notícias mais recentes)</span></div>`+cards;
+    $("news-list").innerHTML=`<div class="summary">\U0001f4ca ${tip}<br><span style="color:#90a0bd">${nUp} sobre subidas · ${nDown} sobre descidas (das ${items.length} notícias mais recentes)</span></div>`+cards;
     newsLoaded=true;
   }catch(e){
     $("news-status").innerHTML=`<div class="err">Não consegui carregar as notícias agora. Tenta recarregar.<br><small>${e.message}</small></div>`;
@@ -370,12 +400,39 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
 $("fuel").onchange=search;
 $("distrito").onchange=async()=>{await loadMunicipios();search();};
 $("municipio").onchange=search;
+$("marca-filter").onchange=applyView;
+$("sort").onchange=()=>{
+  if($("sort").value==="dist"&&!userPos){ $("gps").click(); return; }
+  applyView();
+};
 
 init();
 
-// ---- PWA service worker ----
+// ---- PWA service worker (atualizacao automatica) ----
 if("serviceWorker" in navigator){
-  window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(refreshing) return; refreshing=true; location.reload();
+  });
+  window.addEventListener("load",async ()=>{
+    try{
+      const reg=await navigator.serviceWorker.register("sw.js");
+      // se ja houver uma nova versao a espera, ativa-a
+      if(reg.waiting) reg.waiting.postMessage("SKIP_WAITING");
+      reg.addEventListener("updatefound",()=>{
+        const nw=reg.installing;
+        if(!nw) return;
+        nw.addEventListener("statechange",()=>{
+          if(nw.state==="installed" && navigator.serviceWorker.controller){
+            nw.postMessage("SKIP_WAITING"); // aplica a nova versao e recarrega
+          }
+        });
+      });
+      // procura atualizacoes ao abrir e quando a app volta a primeiro plano
+      reg.update();
+      document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") reg.update(); });
+    }catch(e){}
+  });
 }
 </script>
 </body>
